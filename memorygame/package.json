@@ -1,0 +1,9 @@
+{
+  "name": "memory-game",
+  "version": "1.0.0",
+  "description": "Memory Game with Database Support",
+  "main": "index.js",
+  "dependencies": {
+    "sqlite3": "^5.1.6"
+  }
+}

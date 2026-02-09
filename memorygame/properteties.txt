@@ -1,0 +1,5 @@
+username=root 
+password=1234
+db_name=memory
+host=localhost
+port=3306

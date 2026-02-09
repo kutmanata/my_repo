@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Chat</title>
+    <style>
+        .input-area {
+            position:absolute;
+            bottom: 0;
+            left: 0;
+            width: 60%;
+            display:flex;
+            justify-content: center; /* Центрирование по горизонтали */
+            align-items: center;
+            padding: 10px;
+            background: white;
+            border-top: 1px solid #ccc;
+        }
+        .input-area input {
+            flex: 1;
+            padding: 5px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+            max-width: 400;
+        }
+        .input-area button {
+            height: 50;
+            max-width: 100;
+            margin-left: 5px;
+            padding: 5px 10px;
+            background: #25d366;
+            border: none;
+            color: white;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <p id="messages"></p>
+    <br>
+    <div class="input-area">
+        <input type="text" id="messageInput" placeholder="Введите сообщение...">
+        <button onclick="sendMessage()">Отправить</button>
+    </div>
+    <script>
+        const baseUrl = "/";
+        function sendMessage(){
+            let msg = document.getElementById("messageInput").value;
+            fetch(baseUrl+"sendMsg?msg="+msg)
+            .then(response => response.json())
+            .then(data=>{
+                let p = document.getElementById("messages").innerHTML;
+                p+=data.msg;
+            })
+        }
+
+    </script>
+</body>
+</html>

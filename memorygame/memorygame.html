@@ -1,0 +1,1154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Эстутум оюну</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #6366f1, #8b5cf6);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 900px;
+            width: 100%;
+        }
+
+        .header {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #4338ca;
+            margin-bottom: 20px;
+            font-size: 28px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background-color: #4338ca;
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .btn-secondary:hover {
+            background-color: #d1d5db;
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            background-color: #9ca3af;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .level-selector {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .level-text {
+            color: #4b5563;
+        }
+
+        .level-buttons {
+            display: flex;
+            gap: 5px;
+        }
+
+        .level-btn {
+            padding: 5px 10px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: #e5e7eb;
+            color: #1f2937;
+        }
+
+        .level-btn.active {
+            background-color: #4f46e5;
+            color: white;
+        }
+
+        .stats {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            margin-top: 15px;
+        }
+
+        .stat-group {
+            display: flex;
+            gap: 15px;
+        }
+
+        .stat {
+            color: #4b5563;
+        }
+
+        .stat-label {
+            font-weight: 500;
+        }
+
+        .timer-container {
+            width: 100%;
+            background-color: #e5e7eb;
+            height: 8px;
+            border-radius: 4px;
+            margin-top: 15px;
+            overflow: hidden;
+        }
+
+        .timer-bar {
+            height: 100%;
+            background-color: #4f46e5;
+            border-radius: 4px;
+            transition: width 1s linear;
+        }
+
+        .game-board {
+            display: grid;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .card {
+            aspect-ratio: 1;
+            perspective: 1000px;
+            cursor: pointer;
+        }
+
+        .card-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+
+        .card.flipped .card-inner {
+            transform: rotateY(180deg);
+        }
+
+        .card-front, .card-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        .card-back {
+            background: linear-gradient(45deg, #3730a3, #4f46e5);
+        }
+
+        .card-back svg {
+            width: 40%;
+            height: 40%;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .card-front {
+            background: linear-gradient(45deg, #4f46e5, #7c3aed);
+            transform: rotateY(180deg);
+        }
+
+        .emoji {
+            font-size: 2rem;
+        }
+
+        .message {
+            background-color: white;
+            border-radius: 10px;
+            padding: 20px;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            display: none;
+        }
+
+        .message h2 {
+            color: #4338ca;
+            margin-bottom: 10px;
+        }
+
+        .message p {
+            color: #4b5563;
+            margin-bottom: 15px;
+        }
+
+        .message-stats {
+            margin-bottom: 20px;
+        }
+
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 999;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .modal h2 {
+            margin-bottom: 20px;
+            color: #4338ca;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #4b5563;
+        }
+
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #d1d5db;
+            border-radius: 5px;
+        }
+
+        .stats-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        .stats-modal-content {
+            background-color: white;
+            padding: 20px;
+            border-radius: 10px;
+            width: 80%;
+            max-width: 500px;
+        }
+
+        .stats-modal h2 {
+            margin-bottom: 20px;
+            color: #4338ca;
+        }
+
+        .stats-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .stats-table th, .stats-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #d1d5db;
+        }
+
+        .stats-table th {
+            background-color: #f3f4f6;
+        }
+
+        @media (max-width: 640px) {
+            .controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .level-selector {
+                margin-top: 10px;
+            }
+
+            .stats {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        .level-2 .card .emoji { font-size: 2.5rem; }
+        .level-4 .card .emoji { font-size: 2rem; }
+        .level-6 .card .emoji { font-size: 1.5rem; }
+        .level-8 .card .emoji { font-size: 1.2rem; }
+
+        @media (max-width: 768px) {
+            .level-2 .card .emoji { font-size: 2rem; }
+            .level-4 .card .emoji { font-size: 1.5rem; }
+            .level-6 .card .emoji { font-size: 1.2rem; }
+            .level-8 .card .emoji { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Эстутум оюну</h1>
+            <div class="controls">
+                <div class="buttons">
+                    <button id="startBtn" class="btn btn-primary">Оюнду баштоо</button>
+                    <button id="restartBtn" class="btn btn-secondary" disabled>Кайра баштоо</button>
+                    <button id="statsBtn" class="btn btn-secondary">Рекорддор</button>
+                </div>
+                <div class="level-selector">
+                    <span class="level-text">Деңгээл:</span>
+                    <div class="level-buttons">
+                        <button class="level-btn active" data-level="2">2×2</button>
+                        <button class="level-btn" data-level="4">4×4</button>
+                        <button class="level-btn" data-level="6">6×6</button>
+                        <button class="level-btn" data-level="8">8×8</button>
+                    </div>
+                </div>
+            </div>
+            <div class="stats">
+                <div class="stat-group">
+                    <div class="stat">
+                        <span class="stat-label">Кадамдар:</span> <span id="moves">0</span>
+                    </div>
+                    <div class="stat">
+                        <span class="stat-label">Табылган жуптар:</span> <span id="pairsFound">0</span>/<span id="totalPairs">2</span>
+                    </div>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Убакыт:</span> <span id="timer">00:00</span>
+                </div>
+            </div>
+            <div class="timer-container">
+                <div id="timerBar" class="timer-bar" style="width: 100%"></div>
+            </div>
+        </div>
+        <div id="gameBoard" class="game-board level-2"></div>
+        <div id="gameMessage" class="message">
+            <h2>Куттуктайбыз!</h2>
+            <p>Сиз деңгээлди аяктадыңыз!</p>
+            <div class="message-stats">
+                <p><span class="stat-label">Убакыт:</span> <span id="finalTime">00:00</span></p>
+                <p><span class="stat-label">Кадамдар:</span> <span id="finalMoves">0</span></p>
+            </div>
+            <button id="nextLevelBtn" class="btn btn-primary">Кийинки деңгээл</button>
+        </div>
+    </div>
+
+    <div id="startModal" class="modal">
+        <div class="modal-content">
+            <h2>Эстутум оюнуна кош келдиңиз!</h2>
+            <div class="form-group">
+                <label for="playerName">Атыңызды киргизиңиз:</label>
+                <input type="text" id="playerName" placeholder="Атыңыз">
+            </div>
+            <div class="form-group">
+                <label for="theme">Теманы тандаңыз:</label>
+                <select id="theme">
+                    <option value="Жемиштер">Жемиштер</option>
+                    <option value="Жаныбарлар">Жаныбарлар</option>
+                    <option value="Эмоциялар">Эмоциялар</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="difficulty">Кыйынчылык деңгээлин тандаңыз:</label>
+                <select id="difficulty">
+                    <option value="Жеңил">Оңой</option>
+                    <option value="Орточо">Орточо</option>
+                    <option value="Кыйын">Кыйын</option>
+                </select>
+            </div>
+            <div id="selectedDifficulty" style="margin-bottom:10px; color:#4b5563; font-weight:500;">
+                Деңгээл: Оңой
+            </div>
+            <button id="startGameBtn" class="btn btn-primary">Оюнду баштоо</button>
+        </div>
+    </div>
+
+    <div id="statsModal" class="stats-modal">
+        <div class="stats-modal-content">
+            <h2>Статистика</h2>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Оюнчу</th>
+                        <th>Деңгээл</th>
+                        <th>Убакыт</th>
+                        <th>Кадамдар</th>
+                    </tr>
+                </thead>
+                <tbody id="statsTableBody">
+                    <!-- Статистика маалыматтары бул жерге кошулат -->
+                </tbody>
+            </table>
+            <button id="closeStatsBtn" class="btn btn-secondary">Жабуу</button>
+        </div>
+    </div>
+
+    <div id="settingsModal" class="modal">
+        <div class="modal-content">
+            <h2>Оюн орнотуулары</h2>
+            <div class="form-group">
+                <label for="themeSetting">Тема:</label>
+                <select id="themeSetting">
+                    <option value="Жаныбарлар">Жаныбарлар</option>
+                    <option value="Жемиштер">Жемиштер</option>
+                    <option value="Эмоциялар">Эмоциялар</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="difficultySetting">Кыйынчылык деңгээли:</label>
+                <select id="difficultySetting">
+                    <option value="Жеңил">Жеңил (8 жуп)</option>
+                    <option value="Орточо">Орточо (12 жуп)</option>
+                    <option value="Кыйын">Кыйын (18 жуп)</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="showTimeSetting">Убакыт чектееси:</label>
+                <input type="number" id="showTimeSetting" value="3" min="0"> секунда (3 = чектеесиз)
+            </div>
+            <div class="form-group">
+                <label for="cardShowTimeSetting">Карточкаларды көрсөтүү убакыты:</label>
+                <input type="number" id="cardShowTimeSetting" value="3" min="0"> секунда (0 = көрсөтпөй)
+            </div>
+            <div class="buttons">
+                <button id="saveSettingsBtn" class="btn btn-primary">Сактоо</button>
+                <button id="closeSettingsBtn" class="btn btn-secondary">Жокко чыгаруу</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="recordsModal" class="modal">
+        <div class="modal-content">
+            <h2>Рекорддор таблицасы</h2>
+            <div class="level-selector">
+                <button class="record-level-btn active" data-level="Жеңил">Жеңил</button>
+                <button class="record-level-btn" data-level="Орточо">Орточо</button>
+                <button class="record-level-btn" data-level="Кыйын">Кыйын</button>
+            </div>
+            <table class="stats-table">
+                <thead>
+                    <tr>
+                        <th>Орун</th>
+                        <th>Аты</th>
+                        <th>Аракеттер</th>
+                        <th>Убакыт</th>
+                    </tr>
+                </thead>
+                <tbody id="recordsTableBody">
+                    <!-- Рекорддор маалыматтары бул жерге кошулат -->
+                </tbody>
+            </table>
+            <button id="closeRecordsBtn" class="btn btn-secondary">Жабуу</button>
+        </div>
+    </div>
+
+    <div id="playerStatsModal" class="modal">
+        <div class="modal-content">
+            <h2>Оюнчунун статистикасы</h2>
+            <div class="stat-group">
+                <div class="stat">
+                    <span class="stat-label">Жалпы оюндар:</span> <span id="totalGames">0</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Тема:</span> <span id="playerTheme">Жаныбарлар</span>
+                </div>
+            </div>
+            <div class="stat-group">
+                <div class="stat">
+                    <span class="stat-label">Орточо убакыт:</span> <span id="averageTime">00:00</span>
+                </div>
+                <div class="stat">
+                    <span class="stat-label">Орточо аракеттер:</span> <span id="averageMoves">0</span>
+                </div>
+            </div>
+            <button id="closePlayerStatsBtn" class="btn btn-secondary">Жабуу</button>
+        </div>
+    </div>
+
+    <script>
+        // Game variables
+        let gameStarted = false;
+        let gameBoard = [];
+        let flippedCards = [];
+        let matchedPairs = 0;
+        let totalPairs = 0;
+        let moves = 0;
+        let currentLevel = 2;
+        let timer = 0; // Count up timer
+        let timerInterval;
+        let canFlip = true;
+        let playerName = '';
+        let theme = 'Жаныбарлар';
+        let difficulty = 'Жеңил';
+        let showTime = 3;
+        let cardShowTime = 3;
+
+        // Emojis for card faces
+        const emojis = {
+            'Жемиштер': [
+                '🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓',
+                '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅',
+                '🍆', '🥑', '🥦', '🌽', '🥕', '🍠', '🥔', '🍲',
+                '🥗', '🥘', '🥙', '🍝', '🍕', '🍔', '🌭', '🥪',
+                '🌮', '🍩', '🍪', '🎂', '🍰', '🍮', '🍭', '🍬'
+            ],
+            'Жаныбарлар': [
+                '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼',
+                '🐨', '🐯', '🦁', '🐮', '🐷', '🐸', '🐵', '🐔',
+                '🐧', '🐦', '🐤', '🦆', '🦅', '🦉', '🦇', '🐺',
+                '🐗', '🐴', '🦄', '🐝', '🐛', '🦋', '🐌', '🐞',
+                '🦟', '🦗', '🐜', '🐢', '🐍', '🦎', '🦖', '🦕',
+                '🐙', '🦑', '🦐', '🦞', '🦀', '🐡', '🐠', '🐟',
+                '🐬', '🐳', '🐋', '🦈', '🐊', '🐅', '🐆', '🦓'
+            ],
+            'Эмоциялар': [
+                '😀', '😁', '😂', '🤣', '😃', '😄', '😅', '😆',
+                '😉', '😊', '😇', '🙂', '🙃', '😼', '😽', '😻',
+                '😺', '😸', '😹', '😿', '🙀', '😿', '😾', '👶',
+                '👧', '🧒', '👦', '👩', '👨', '👱', '👵', '👴',
+                '👲', '👳', '👮', '👷', '👰', '👯', '👫', '👬',
+                '👭', '👪', '👨‍👩‍👧', '👨‍👩‍👧‍👦', '👨‍👩‍👦‍👦', '👨‍👩‍👧‍👧', '👩‍👩‍👦', '👩‍👩‍👧'
+            ]
+        };
+
+        // Game statistics
+        let gameStats = [];
+
+        // DOM elements
+        const gameBoardElement = document.getElementById('gameBoard');
+        const startBtn = document.getElementById('startBtn');
+        const restartBtn = document.getElementById('restartBtn');
+        const statsBtn = document.getElementById('statsBtn');
+        const movesElement = document.getElementById('moves');
+        const pairsFoundElement = document.getElementById('pairsFound');
+        const totalPairsElement = document.getElementById('totalPairs');
+        const timerElement = document.getElementById('timer');
+        const timerBarElement = document.getElementById('timerBar');
+        const gameMessageElement = document.getElementById('gameMessage');
+        const finalTimeElement = document.getElementById('finalTime');
+        const finalMovesElement = document.getElementById('finalMoves');
+        const nextLevelBtn = document.getElementById('nextLevelBtn');
+        const levelButtons = document.querySelectorAll('.level-btn');
+        const startModal = document.getElementById('startModal');
+        const statsModal = document.getElementById('statsModal');
+        const settingsModal = document.getElementById('settingsModal');
+        const recordsModal = document.getElementById('recordsModal');
+        const playerStatsModal = document.getElementById('playerStatsModal');
+        const playerNameInput = document.getElementById('playerName');
+        const themeSelect = document.getElementById('theme');
+        const difficultySelect = document.getElementById('difficulty');
+        const themeSettingSelect = document.getElementById('themeSetting');
+        const difficultySettingSelect = document.getElementById('difficultySetting');
+        const showTimeSettingInput = document.getElementById('showTimeSetting');
+        const cardShowTimeSettingInput = document.getElementById('cardShowTimeSetting');
+        const startGameBtn = document.getElementById('startGameBtn');
+        const saveSettingsBtn = document.getElementById('saveSettingsBtn');
+        const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+        const closeStatsBtn = document.getElementById('closeStatsBtn');
+        const closeRecordsBtn = document.getElementById('closeRecordsBtn');
+        const closePlayerStatsBtn = document.getElementById('closePlayerStatsBtn');
+        const statsTableBody = document.getElementById('statsTableBody');
+        const recordsTableBody = document.getElementById('recordsTableBody');
+        const recordLevelButtons = document.querySelectorAll('.record-level-btn');
+        const totalGamesElement = document.getElementById('totalGames');
+        const playerThemeElement = document.getElementById('playerTheme');
+        const averageTimeElement = document.getElementById('averageTime');
+        const averageMovesElement = document.getElementById('averageMoves');
+
+        // Initialize the game
+        function initGame() {
+            // Reset game state
+            gameStarted = false;
+            flippedCards = [];
+            matchedPairs = 0;
+            moves = 0;
+            timer = 0;
+            canFlip = true;
+
+            // Update UI
+            movesElement.textContent = moves;
+            pairsFoundElement.textContent = matchedPairs;
+
+            // Clear timer if running
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+
+            // Reset timer display
+            timerElement.textContent = formatTime(timer);
+            timerBarElement.style.width = '0%';
+            timerBarElement.style.backgroundColor = '#4f46e5';
+            timerBarElement.classList.remove('pulse');
+
+            // Hide game message
+            gameMessageElement.style.display = 'none';
+
+            // Update game board class for responsive sizing
+            gameBoardElement.className = `game-board level-${currentLevel}`;
+
+            // Generate game board
+            generateBoard();
+
+            // Update total pairs display
+            totalPairs = Math.pow(currentLevel, 2) / 2;
+            totalPairsElement.textContent = totalPairs;
+        }
+
+        // Generate the game board
+        function generateBoard() {
+            // Create pairs of cards
+            const cardValues = [];
+            const selectedEmojis = emojis[theme];
+            for (let i = 0; i < Math.pow(currentLevel, 2) / 2; i++) {
+                cardValues.push(selectedEmojis[i]);
+                cardValues.push(selectedEmojis[i]);
+            }
+
+            // Shuffle the cards
+            shuffleArray(cardValues);
+
+            // Create the game board array
+            gameBoard = [];
+            for (let i = 0; i < currentLevel; i++) {
+                const row = [];
+                for (let j = 0; j < currentLevel; j++) {
+                    const index = i * currentLevel + j;
+                    row.push({
+                        value: cardValues[index],
+                        flipped: false,
+                        matched: false
+                    });
+                }
+                gameBoard.push(row);
+            }
+
+            // Render the game board
+            renderBoard();
+
+            // Show cards briefly at the start
+            if (gameStarted) {
+                showCardsBriefly();
+            }
+        }
+
+        // Show cards briefly at the start
+        function showCardsBriefly() {
+            // Flip all cards
+            const allCards = document.querySelectorAll('.card');
+            allCards.forEach(card => {
+                card.classList.add('flipped');
+            });
+
+            // Set timeout to flip them back
+            setTimeout(() => {
+                allCards.forEach(card => {
+                    card.classList.remove('flipped');
+                });
+            }, cardShowTime * 1000);
+        }
+
+        // Render the game board
+        function renderBoard() {
+            gameBoardElement.innerHTML = '';
+            gameBoardElement.style.gridTemplateColumns = `repeat(${currentLevel}, 1fr)`;
+
+            for (let i = 0; i < currentLevel; i++) {
+                for (let j = 0; j < currentLevel; j++) {
+                    const card = gameBoard[i][j];
+                    const cardElement = document.createElement('div');
+                    cardElement.className = `card ${card.flipped || card.matched ? 'flipped' : ''}`;
+                    cardElement.dataset.row = i;
+                    cardElement.dataset.col = j;
+
+                    cardElement.innerHTML = `
+                        <div class="card-inner">
+                            <div class="card-back">
+                                <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                                </svg>
+                            </div>
+                            <div class="card-front">
+                                <span class="emoji">${card.value}</span>
+                            </div>
+                        </div>
+                    `;
+
+                    cardElement.addEventListener('click', function() {
+                        flipCard(i, j);
+                    });
+
+                    gameBoardElement.appendChild(cardElement);
+                }
+            }
+        }
+
+        // Flip a card
+        function flipCard(row, col) {
+            // Check if the game has started
+            if (!gameStarted) {
+                startGame();
+                return;
+            }
+
+            // Check if the card can be flipped
+            if (!canFlip || gameBoard[row][col].flipped || gameBoard[row][col].matched) {
+                return;
+            }
+
+            // Flip the card
+            gameBoard[row][col].flipped = true;
+            flippedCards.push({ row, col });
+
+            // Update the UI
+            const cardElement = document.querySelector(`.card[data-row="${row}"][data-col="${col}"]`);
+            cardElement.classList.add('flipped');
+
+            // Check if two cards are flipped
+            if (flippedCards.length === 2) {
+                canFlip = false;
+                moves++;
+                movesElement.textContent = moves;
+
+                // Check if the cards match
+                setTimeout(() => checkMatch(), 800);
+            }
+        }
+
+        // Check if the flipped cards match
+        function checkMatch() {
+            const [card1, card2] = flippedCards;
+            const value1 = gameBoard[card1.row][card1.col].value;
+            const value2 = gameBoard[card2.row][card2.col].value;
+
+            if (value1 === value2) {
+                // Cards match
+                gameBoard[card1.row][card1.col].matched = true;
+                gameBoard[card2.row][card2.col].matched = true;
+                matchedPairs++;
+                pairsFoundElement.textContent = matchedPairs;
+
+                // Check if all pairs are found
+                if (matchedPairs === totalPairs) {
+                    endGame(true);
+                }
+            } else {
+                // Cards don't match
+                gameBoard[card1.row][card1.col].flipped = false;
+                gameBoard[card2.row][card2.col].flipped = false;
+
+                // Update the UI
+                const card1Element = document.querySelector(`.card[data-row="${card1.row}"][data-col="${card1.col}"]`);
+                const card2Element = document.querySelector(`.card[data-row="${card2.row}"][data-col="${card2.col}"]`);
+                card1Element.classList.remove('flipped');
+                card2Element.classList.remove('flipped');
+            }
+
+            // Reset flipped cards
+            flippedCards = [];
+            canFlip = true;
+        }
+
+        // Start the game
+        function startGame() {
+            gameStarted = true;
+            startBtn.disabled = true;
+            restartBtn.disabled = false;
+            startBtn.classList.remove('btn-primary');
+            startBtn.classList.add('btn-secondary');
+            restartBtn.classList.remove('btn-secondary');
+            restartBtn.classList.add('btn-primary');
+
+            timer = 0;
+            timerElement.textContent = formatTime(timer);
+            timerBarElement.style.width = '0%';
+            timerBarElement.style.backgroundColor = '#4f46e5';
+            timerBarElement.classList.remove('pulse');
+
+            timerInterval = setInterval(() => {
+                timer++;
+                timerElement.textContent = formatTime(timer);
+
+                // Update timer bar (count up)
+                let maxTime = 30 + (currentLevel * 5);
+                const percentage = (timer / maxTime) * 100;
+                timerBarElement.style.width = `${Math.min(percentage, 100)}%`;
+
+                // Change color based on time used
+                if (percentage > 75) {
+                    timerBarElement.style.backgroundColor = '#ef4444'; // Red
+                    timerBarElement.classList.add('pulse');
+                } else if (percentage > 50) {
+                    timerBarElement.style.backgroundColor = '#f59e0b'; // Yellow
+                    timerBarElement.classList.remove('pulse');
+                } else {
+                    timerBarElement.style.backgroundColor = '#4f46e5'; // Indigo
+                    timerBarElement.classList.remove('pulse');
+                }
+            }, 1000);
+        }
+
+        // End the game
+        function endGame(win) {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            gameStarted = false;
+
+            if (win) {
+                gameMessageElement.style.display = 'block';
+                finalTimeElement.textContent = formatTime(timer);
+                finalMovesElement.textContent = moves;
+                saveGameStats(timer, moves);
+                createConfetti();
+            } else {
+                alert('Убакыт бүттү! Кайра аракет кылыңыз.');
+                initGame();
+            }
+        }
+
+        // Format time as MM:SS
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const secs = seconds % 60;
+            return `${minutes.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // Shuffle an array
+        function shuffleArray(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        // Create confetti effect
+        function createConfetti() {
+            const confettiCount = 100;
+            const colors = ['#ff0000', '#00ff00', '#0000ff', '#ffff00', '#ff00ff', '#00ffff'];
+
+            for (let i = 0; i < confettiCount; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.backgroundColor = colors[Math.floor(Math.random() * colors.length)];
+                confetti.style.left = `${Math.random() * 100}%`;
+                confetti.style.top = `${Math.random() * 100}%`;
+                confetti.style.transform = `scale(${Math.random() * 0.5 + 0.5})`;
+                document.body.appendChild(confetti);
+
+                // Animate confetti
+                const animation = confetti.animate(
+                    [
+                        { transform: `translate(0, 0) rotate(0deg)`, opacity: 1 },
+                        { transform: `translate(${Math.random() * 100 - 50}px, ${Math.random() * 500 + 200}px) rotate(${Math.random() * 360}deg)`, opacity: 0 }
+                    ],
+                    {
+                        duration: Math.random() * 1000 + 1000,
+                        easing: 'cubic-bezier(0, .9, .57, 1)',
+                        delay: Math.random() * 1000
+                    }
+                );
+
+                animation.onfinish = () => confetti.remove();
+            }
+        }
+
+        // Save game statistics
+        function saveGameStats(time, moves) {
+            const stats = {
+                player: playerName,
+                level: `${currentLevel}x${currentLevel}`,
+                time: formatTime(time),
+                moves: moves,
+                date: new Date().toLocaleString()
+            };
+            gameStats.push(stats);
+            updateStatsTable();
+        }
+
+        // Update statistics table
+        function updateStatsTable() {
+            statsTableBody.innerHTML = '';
+            gameStats.forEach(stat => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${stat.player}</td>
+                    <td>${stat.level}</td>
+                    <td>${stat.time}</td>
+                    <td>${stat.moves}</td>
+                `;
+                statsTableBody.appendChild(row);
+            });
+        }
+
+        // Оюнчу аты, тема, деңгээл сураган модалды автоматтык ачуу
+        window.addEventListener('DOMContentLoaded', function() {
+            startModal.style.display = 'flex';
+            // Оюнчу маалымат киргизмейинче оюнду баштоого жол бербөө
+            startBtn.disabled = true;
+            restartBtn.disabled = true;
+        });
+
+        // "Оюнду баштоо" баскычын басканда текшерүү жана оюнду баштоо
+        startGameBtn.addEventListener('click', () => {
+            playerName = playerNameInput.value.trim();
+            theme = themeSelect.value;
+            difficulty = difficultySelect.value;
+
+            // Текшерүү: аты, тема, деңгээл тандаш керек
+            if (!playerName) {
+                alert('Атыңызды киргизиңиз!');
+                return;
+            }
+            if (!theme) {
+                alert('Теманы тандаңыз!');
+                return;
+            }
+            if (!difficulty) {
+                alert('Деңгээлди тандаңыз!');
+                return;
+            }
+
+            // Деңгээлди жана currentLevel-ди difficulty-ге жараша коюу
+            let levelMap = { 'Жеңил': 2, 'Орточо': 4, 'Кыйын': 6 };
+            currentLevel = levelMap[difficulty] || 2;
+            // Level button-ду активдештирүү
+            levelButtons.forEach(btn => {
+                btn.classList.toggle('active', parseInt(btn.dataset.level) === currentLevel);
+            });
+
+            // ShowTime-ды кыйынчылыкка жараша коюу (мисалы)
+            switch (difficulty) {
+                case 'Жеңил': showTime = 7; break;
+                case 'Орточо': showTime = 5; break;
+                case 'Кыйын': showTime = 3; break;
+            }
+
+            startModal.style.display = 'none';
+            startBtn.disabled = false;
+            restartBtn.disabled = true;
+            initGame();
+            startGame();
+        });
+
+        restartBtn.addEventListener('click', () => {
+            initGame();
+            restartBtn.disabled = true;
+            startBtn.disabled = false;
+            startBtn.classList.remove('btn-secondary');
+            startBtn.classList.add('btn-primary');
+            restartBtn.classList.remove('btn-primary');
+            restartBtn.classList.add('btn-secondary');
+        });
+
+        statsBtn.addEventListener('click', () => {
+            statsModal.style.display = 'flex';
+        });
+
+        closeStatsBtn.addEventListener('click', () => {
+            statsModal.style.display = 'none';
+        });
+
+        saveSettingsBtn.addEventListener('click', () => {
+            theme = themeSettingSelect.value;
+            difficulty = difficultySettingSelect.value;
+            showTime = parseInt(showTimeSettingInput.value);
+            cardShowTime = parseInt(cardShowTimeSettingInput.value);
+            settingsModal.style.display = 'none';
+        });
+
+        closeSettingsBtn.addEventListener('click', () => {
+            settingsModal.style.display = 'none';
+        });
+
+        closeRecordsBtn.addEventListener('click', () => {
+            recordsModal.style.display = 'none';
+        });
+
+        closePlayerStatsBtn.addEventListener('click', () => {
+            playerStatsModal.style.display = 'none';
+        });
+
+        nextLevelBtn.addEventListener('click', () => {
+            // Get next level in sequence
+            const levels = [2, 4, 6, 8];
+            const currentIndex = levels.indexOf(currentLevel);
+
+            if (currentIndex < levels.length - 1) {
+                // Move to next level
+                currentLevel = levels[currentIndex + 1];
+
+                // Update level buttons
+                levelButtons.forEach(btn => {
+                    if (parseInt(btn.dataset.level) === currentLevel) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+
+                // Adjust initial time based on level
+                initialTime = 30 + (currentLevel * 5);
+
+                // Initialize the game
+                initGame();
+
+                // Reset button states
+                restartBtn.disabled = true;
+                startBtn.disabled = false;
+                startBtn.classList.remove('btn-secondary');
+                startBtn.classList.add('btn-primary');
+                restartBtn.classList.remove('btn-primary');
+                restartBtn.classList.add('btn-secondary');
+            } else {
+                alert('Куттуктайбыз! Сиз бардык деңгээлдерди аяктадыңыз!');
+                currentLevel = 2;
+
+                // Update level buttons
+                levelButtons.forEach(btn => {
+                    if (parseInt(btn.dataset.level) === currentLevel) {
+                        btn.classList.add('active');
+                    } else {
+                        btn.classList.remove('active');
+                    }
+                });
+
+                // Reset initial time
+                initialTime = 30;
+
+                // Initialize the game
+                initGame();
+            }
+        });
+
+        // Level selection
+        levelButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update level
+                currentLevel = parseInt(btn.dataset.level);
+
+                // Update button styles
+                levelButtons.forEach(b => {
+                    b.classList.remove('active');
+                });
+                btn.classList.add('active');
+
+                // Adjust initial time based on level
+                initialTime = 30 + (currentLevel * 5);
+
+                // Initialize the game
+                initGame();
+
+                // Reset button states
+                restartBtn.disabled = true;
+                startBtn.disabled = false;
+                startBtn.classList.remove('btn-secondary');
+                startBtn.classList.add('btn-primary');
+                restartBtn.classList.remove('btn-primary');
+                restartBtn.classList.add('btn-secondary');
+            });
+        });
+
+        // Show selected difficulty text in start modal
+        const selectedDifficultyDiv = document.getElementById('selectedDifficulty');
+        function updateSelectedDifficulty() {
+            let diff = difficultySelect.value;
+            let diffText = '';
+            if (diff === 'Жеңил') diffText = 'Оңой';
+            else if (diff === 'Орточо') diffText = 'Орточо';
+            else if (diff === 'Кыйын') diffText = 'Кыйын';
+            selectedDifficultyDiv.textContent = 'Деңгээл: ' + diffText;
+        }
+        difficultySelect.addEventListener('change', updateSelectedDifficulty);
+        // Initialize on load
+        updateSelectedDifficulty();
+
+        // Initialize the game on load
+        initGame();
+    </script>
+</body>
+</html>
